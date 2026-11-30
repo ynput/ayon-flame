@@ -7,6 +7,7 @@ import time
 
 import ayon_api
 import flame
+import pyblish.api
 
 from ayon_core.pipeline import Anatomy
 from ayon_core.pipeline.template_data import get_template_data
@@ -121,6 +122,19 @@ def batch_product_data(folder_path, task_name, batch_name, **extra):
     }
     data.update(extra)
     return data
+
+
+def publish_context(batch, path):
+    """Pyblish context of a Batch menu publish of the batch group."""
+    context = pyblish.api.Context()
+    context.data["currentFile"] = path
+    instance = context.create_instance(batch.name.get_value())
+    instance.data.update(
+        batch_product_data(SHOT_PATH, SHOT_TASK, batch.name.get_value())
+    )
+    instance.data["family"] = "workfile"
+    instance.data["families"] = ["workfile"]
+    return context
 
 
 def read_consolidated(path):

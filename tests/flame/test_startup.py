@@ -48,6 +48,10 @@ def test_launch_opens_last_batch_workfile(
     batch_host.save_workfile_with_context(
         path, folder_entity, task_entity, version=1
     )
+    # A new Flame session, no Flame project save kept the link: the launch
+    # opens the workfile in a new batch group. A linked batch group is
+    # reused, see 'test_batch_workfile_restart.py'.
+    batch_utils._SESSION_BATCH_WORKFILES.clear()
     launch_env(path)
 
     startup_hook.open_launch_workfile()

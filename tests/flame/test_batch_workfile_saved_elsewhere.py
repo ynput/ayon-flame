@@ -2,10 +2,7 @@
 batch group, another Flame or another machine. No Flame project save or
 publish writes over it, a Flame save shows one dialog."""
 
-import types
-
 import flame
-import pyblish.api
 import pytest
 
 from ayon_flame.api import batch_utils, pipeline
@@ -14,26 +11,11 @@ from helpers import (
     SHOT_PATH,
     SHOT_TASK,
     add_note,
-    batch_product_data,
     batch_setup_text,
     load_plugin_module,
+    publish_context,
     workfile_path,
 )
-
-
-@pytest.fixture
-def messages(monkeypatch):
-    """Lines of the Flame console and dialogs, a dialog does not block."""
-    shown = types.SimpleNamespace(console=[], dialogs=[])
-    monkeypatch.setattr(
-        flame.messages, "show_in_console",
-        lambda text, *args, **kwargs: shown.console.append(text),
-    )
-    monkeypatch.setattr(
-        flame.messages, "show_in_dialog",
-        lambda title, text, *args, **kwargs: shown.dialogs.append(text),
-    )
-    return shown
 
 
 @pytest.fixture
@@ -60,19 +42,6 @@ def save_elsewhere(path):
     """Another Flame or machine saves the Batch workfile."""
     with open(path, "a", encoding="utf-8") as stream:
         stream.write("\n")
-
-
-def publish_context(batch, path):
-    """Pyblish context of a Batch menu publish of the batch group."""
-    context = pyblish.api.Context()
-    context.data["currentFile"] = path
-    instance = context.create_instance(batch.name.get_value())
-    instance.data.update(
-        batch_product_data(SHOT_PATH, SHOT_TASK, batch.name.get_value())
-    )
-    instance.data["family"] = "workfile"
-    instance.data["families"] = ["workfile"]
-    return context
 
 
 # --- Flame project save -----------------------------------------------------

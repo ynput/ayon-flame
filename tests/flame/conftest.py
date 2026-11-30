@@ -4,13 +4,15 @@ The tests run in the dedicated AYON project started by
 `tests/run_flame_tests.py`, in the Flame project of the same name. Every
 batch group and sequence a test makes is deleted after it, the AYON session
 and the Flame host state are restored. Workfiles of the test tasks are
-deleted before each test.
+deleted before each test, the Batch workfile links a test kept in the Flame
+project folder after it.
 """
 
 import copy
 import glob
 import os
 import sys
+import types
 import uuid
 
 import ayon_api
@@ -180,7 +182,44 @@ def startup_hook():
     pytest.fail(f"Flame did not load the hook {expected}")
 
 
+@pytest.fixture
+def messages(monkeypatch):
+    """Lines of the Flame console and dialogs, a dialog does not block."""
+    shown = types.SimpleNamespace(console=[], dialogs=[])
+    monkeypatch.setattr(
+        flame.messages, "show_in_console",
+        lambda text, *args, **kwargs: shown.console.append(text),
+    )
+    monkeypatch.setattr(
+        flame.messages, "show_in_dialog",
+        lambda title, text, *args, **kwargs: shown.dialogs.append(text),
+    )
+    return shown
+
+
 # --- Flame ------------------------------------------------------------------
+
+
+@pytest.fixture(autouse=True)
+def _clean_kept_links():
+    """Delete the Batch workfile links the test kept in the Flame project
+    folder ('batch_utils.keep_session_batch_workfiles')."""
+
+    def _list():
+        folder = batch_utils._get_kept_links_folder()
+        try:
+            return {os.path.join(folder, name) for name in os.listdir(folder)}
+        except FileNotFoundError:
+            return set()
+
+    before = _list()
+    yield
+    for path in _list() - before:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
 
 
 def _is_test_name(name):
