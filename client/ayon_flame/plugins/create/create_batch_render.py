@@ -3,7 +3,7 @@ storing instance metadata directly in the node's note attribute.
 """
 from typing import Dict, Any, List, Tuple, Optional
 
-from ayon_core.lib import BoolDef
+from ayon_core.lib import BoolDef, MaterialSymbolsIcon
 from ayon_core.pipeline import CreatedInstance, CreatorError
 
 import ayon_flame.api as flapi
@@ -21,7 +21,7 @@ class CreateBatchRender(flapi.FlameCreator):
     label = "Batch Render"
     product_type = "render"
     product_base_type = "render"
-    icon = "fa5.film"
+    icon = MaterialSymbolsIcon("photo_library")
     default_variant = "Main"
 
     detailed_description = """
