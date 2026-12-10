@@ -3,6 +3,7 @@
 import json
 import os
 
+from ayon_core.lib import MaterialSymbolsIcon
 from ayon_core.pipeline import (
     AutoCreator,
     CreatedInstance,
@@ -19,7 +20,7 @@ class CreateWorkfile(AutoCreator):
     label = "Workfile"
     product_base_type = "workfile"
     product_type = product_base_type
-    icon = "fa5.file"
+    icon = MaterialSymbolsIcon("home_repair_service")
     default_variant = "Main"
 
     @staticmethod
