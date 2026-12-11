@@ -154,39 +154,42 @@ class CollectShotClipInstancesModels(BaseSettingsModel):
 
 class BatchWriteFileModel(BaseSettingsModel):
     node_name: str = SettingsField(
-        "node_name",
+        "RenderFlame",
         title="Node name",
     )
     media_path: str = SettingsField(
-        "media_path",
+        "",
         title="Media path",
     )
     frame_padding: int = SettingsField(
-        "frame_padding",
+        4,
         title="Frame padding",
     )
     compress_mode: str = SettingsField(
-        "compress_mode",
+        "DWAA",
         title="Compress mode",
     )
     include_setup: bool = SettingsField(
-        "include_setup",
+        True,
         title="Include setup",
     )
     include_setup_path: str = SettingsField(
-        "include_setup_path",
+        "<batch name>_flame_v<iteration###>",
         title="Include setup path",
     )
     create_clip: bool = SettingsField(
-        "create_clip",
+        False,
         title="Create clip",
     )
     shot_name: str = SettingsField(
-        "shot_name",
+        "<batch name>",
         title="Shot name",
     )
     media_path_pattern: str = SettingsField(
-        "media_path_pattern",
+        (
+            "renders/flame/<name>/v<iteration###>/"
+            "<batch name><name>_v<iteration###>"
+        ),
         title="Media path pattern",
     )
 

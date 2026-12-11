@@ -95,7 +95,7 @@ class CustomMenuSettings(BaseSettingsModel):
     """Flame script menu project settings."""
     _isGroup = True
 
-    name: str = SettingsField(title="Menu name")
+    name: str = SettingsField("", title="Menu name")
     enabled: bool = SettingsField(title="enabled", default=False)
     definition: list[CustomMenuItemDefinition] = SettingsField(
         default_factory=list,
