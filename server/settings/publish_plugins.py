@@ -114,7 +114,7 @@ class ExportPresetsMappingModel(BaseSettingsModel):
         ),
     )
     name: str = SettingsField(
-        ...,
+        "",
         title="Name",
         description=(
             "Used to identify the preset. It can also be part of the "
