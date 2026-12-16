@@ -163,6 +163,7 @@ Temporary Items
 
 # ignore mkdocs build
 site/
+.docs-setup/
 
 # In-Flame test runs
 tests/.deps/
