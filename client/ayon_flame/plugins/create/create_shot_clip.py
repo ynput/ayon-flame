@@ -2,7 +2,14 @@ from copy import deepcopy
 import uuid
 
 from ayon_core.pipeline.create import CreatorError, CreatedInstance
-from ayon_core.lib import BoolDef, EnumDef, TextDef, UILabelDef, NumberDef
+from ayon_core.lib import (
+    BoolDef,
+    EnumDef,
+    TextDef,
+    UILabelDef,
+    NumberDef,
+    MaterialSymbolsIcon,
+)
 
 import ayon_flame.api as ayfapi
 from ayon_flame.api import plugin, lib, pipeline
@@ -208,6 +215,7 @@ class FlameShotInstanceCreator(_FlameInstanceCreator):
     product_base_type = "shot"
     product_type = product_base_type
     label = "Editorial Shot"
+    icon = MaterialSymbolsIcon("movie")
 
     def get_instance_attr_defs(self):
         instance_attributes = list(CLIP_ATTR_DEFS)
@@ -310,6 +318,7 @@ class EditorialPlateInstanceCreator(_FlameInstanceClipCreatorBase):
     product_base_type = "plate"
     product_type = product_base_type
     label = "Editorial Plate"
+    icon = MaterialSymbolsIcon("camera_roll")
 
     def create(self, instance_data):
         """Return a new CreateInstance for new shot from Resolve.
@@ -329,6 +338,7 @@ class EditorialAudioInstanceCreator(_FlameInstanceClipCreatorBase):
     product_base_type = "audio"
     product_type = product_base_type
     label = "Editorial Audio"
+    icon = MaterialSymbolsIcon("music_note")
 
 
 class CreateShotClip(plugin.FlameEditorialCreator):
@@ -338,7 +348,7 @@ class CreateShotClip(plugin.FlameEditorialCreator):
     label = "Create Publishable Clip"
     product_base_type = "editorial"
     product_type = product_base_type
-    icon = "film"
+    icon = MaterialSymbolsIcon("movie_edit")
     defaults = ["Main"]
 
     detailed_description = """

@@ -5,6 +5,7 @@ Will create a new workfile instance from current batch.
 import re
 from typing import Dict, Any, List, Tuple
 
+from ayon_core.lib import MaterialSymbolsIcon
 from ayon_core.pipeline import CreatedInstance
 from ayon_core.pipeline.create import PRODUCT_NAME_ALLOWED_SYMBOLS
 
@@ -52,7 +53,7 @@ class CreateBatchWorkfile(flapi.FlameCreator):
     label = "Batch"
     product_base_type = "workfile"
     product_type = product_base_type
-    icon = "fa5.file-code"
+    icon = MaterialSymbolsIcon("home_repair_service")
     default_variant = "Main"
 
     detailed_description = """
