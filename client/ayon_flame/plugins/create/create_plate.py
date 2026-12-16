@@ -18,7 +18,7 @@ Restrictions:
 import uuid
 from copy import deepcopy
 
-from ayon_core.lib import BoolDef
+from ayon_core.lib import BoolDef, MaterialSymbolsIcon
 from ayon_core.pipeline.create import CreatedInstance
 from ayon_flame.api import lib, pipeline, plugin
 
@@ -34,7 +34,7 @@ class FlameReelPlateCreator(plugin.FlameCreator):
     product_type = product_base_type
     label = "Plate Reel Clip"
 
-    icon = "film"
+    icon = MaterialSymbolsIcon("camera_roll")
     defaults = ["Main"]
 
     detailed_description = """
