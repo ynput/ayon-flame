@@ -46,8 +46,6 @@ create/load/publish plugins, and provides the server-side settings model.
   authoritative and never hand-edit the version.
 - Style: `ruff.toml` at repo root — line length 79, lint selects `E`, `F`,
   `W`. Match the surrounding code; do not reformat untouched files.
-- Tests: none — there is no `tests/` directory. Do not add a test framework;
-  validate with the checks below and in Flame.
 
 ## Flame specifics
 
