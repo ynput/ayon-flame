@@ -17,7 +17,7 @@ create/load/publish plugins, and provides the server-side settings model.
   hooks (`hooks/`), OpenTimelineIO export (`otio/`), and the Flame startup
   hook (`startup/AYON_in_flame.py`, injected via `DL_PYTHON_HOOK_PATH`).
 - **Server addon + settings** — [`server/`](server); `FlameAddon` in
-  `server/__init__.py`, settings model `FlameSettings` in
+  `server/addon.py`, settings model `FlameSettings` in
   `server/settings/main.py` with per-concern modules beside it.
 - **Docs** — `docs/` built with `mkdocs.yml`.
 
@@ -25,8 +25,8 @@ create/load/publish plugins, and provides the server-side settings model.
 
 - Addon name `flame`; title `Flame`; client code dir `ayon_flame`
   (`package.py`).
-- The server addon class is `FlameAddon` in **`server/__init__.py`** — this
-  repo has no `server/addon.py`.
+- The server addon class is `FlameAddon` in `server/addon.py`;
+  `server/__init__.py` only re-exports it.
 - **IMPORTANT:** `client/ayon_flame/addon.py` is loaded at launcher/hook time,
   so it must stay importable without Flame's Python API. Never import the
   Flame `flame` module, Qt, or any menu state from `addon.py` or `hooks/`;
@@ -39,7 +39,7 @@ create/load/publish plugins, and provides the server-side settings model.
   `get_current_project_settings()["flame"]`.
 - Settings override migrations live in `server/settings/conversion.py`
   (`_convert_*` helpers) and are chained through
-  `FlameAddon.convert_settings_overrides` (`server/__init__.py`). Never rename
+  `FlameAddon.convert_settings_overrides` (`server/addon.py`). Never rename
   or move a settings field without adding a conversion there.
 - `client/ayon_flame/version.py` is regenerated from `package.py:version` by
   `create_package.py` (`update_client_version`); treat `package.py` as
