@@ -2,6 +2,7 @@
 
 import json
 import os
+import zipfile
 
 import flame
 import pytest
@@ -27,8 +28,21 @@ def _current_project_name():
 
 
 def _read(path):
-    with open(path, encoding="utf-8") as stream:
-        return json.load(stream)
+    return editorial_workfile.read_editorial_workfile(path)
+
+
+def _library_sequences():
+    library = editorial_workfile.get_workfile_library(create=False)
+    if library is None:
+        return {}
+    return {
+        sequence.name.get_value(): sequence for sequence in library.sequences
+    }
+
+
+def _opened_uid():
+    opened = editorial_workfile.get_timeline_sequence()
+    return opened.uid.get_value() if opened is not None else None
 
 
 @pytest.fixture
@@ -60,7 +74,9 @@ def test_save_writes_reference_to_timeline_sequence(make_sequence, tmp_path):
 
     pipeline.FlameHost().save_workfile(path)
 
+    assert zipfile.is_zipfile(path)
     data = _read(path)
+    assert data["format_version"] == editorial_workfile.FORMAT_VERSION
     assert data["flame_project"] == _current_project_name()
     assert data["flame_version"] == flame.get_version()
     assert data["sequence"] == {
@@ -74,6 +90,22 @@ def test_save_writes_reference_to_timeline_sequence(make_sequence, tmp_path):
     }
     assert pipeline.FlameHost().get_current_workfile() == path
 
+    # The snapshot: a copy of the sequence in the workfile library.
+    snapshot = _library_sequences()["edit_v001"]
+    assert data["snapshot"] == {
+        "name": "edit_v001",
+        "uid": snapshot.uid.get_value(),
+        "library": editorial_workfile.WORKFILE_LIBRARY_NAME,
+    }
+    assert snapshot.uid.get_value() != sequence.uid.get_value()
+
+    # Its archive, inside the workfile, lists the snapshot.
+    assert data["archive"] == {"file": "archive/edit_v001"}
+    with zipfile.ZipFile(path) as stream:
+        assert "archive/edit_v001" in stream.namelist()
+    archive_path = editorial_workfile.extract_archive(path)
+    assert "edit_v001" in editorial_workfile.list_archive(archive_path)
+
 
 def test_save_without_timeline_sequence(
     no_project_save, tmp_path, monkeypatch
@@ -85,7 +117,10 @@ def test_save_without_timeline_sequence(
 
     pipeline.FlameHost().save_workfile(path)
 
-    assert _read(path)["sequence"] is None
+    data = _read(path)
+    assert data["sequence"] is None
+    assert data["snapshot"] is None
+    assert data["archive"] is None
 
 
 def test_save_without_workfile_asks_for_save_as():
@@ -98,7 +133,10 @@ def test_failed_save_keeps_previous_workfile(
 ):
     path = tmp_path / "edit_v001.flameedit"
     pipeline.FlameHost().save_workfile(str(path))
-    previous = path.read_text()
+    previous = path.read_bytes()
+    monkeypatch.setattr(
+        editorial_workfile, "get_timeline_sequence", lambda: None
+    )
     monkeypatch.setattr(
         editorial_workfile, "get_editorial_state", lambda context: {object()}
     )
@@ -106,7 +144,7 @@ def test_failed_save_keeps_previous_workfile(
     with pytest.raises(RuntimeError, match="Unable to save"):
         pipeline.FlameHost().save_workfile(str(path))
 
-    assert path.read_text() == previous
+    assert path.read_bytes() == previous
     assert sorted(p.name for p in tmp_path.iterdir()) == [path.name]
 
 
@@ -170,24 +208,131 @@ def test_context_follows_batch_menu(batch_group):
     ] == SHOT_TASK
 
 
-def test_open_brings_sequence_back(no_project_save, make_sequence, tmp_path):
+def test_open_restores_snapshot_not_later_edits(
+    no_project_save, make_sequence, tmp_path
+):
+    """Opening a version brings back the sequence as it was saved: a copy
+    of the snapshot, the snapshot itself stays untouched."""
     saved = make_sequence()
     other = make_sequence()
     open_in_timeline(saved)
     path = str(tmp_path / "edit_v001.flameedit")
     pipeline.FlameHost().save_workfile(path)
+    snapshot = _library_sequences()["edit_v001"]
+    snapshot_uid = snapshot.uid.get_value()
+
+    # Edits after the save change the working sequence only.
+    saved.name.set_value(saved.name.get_value() + "_edited")
     open_in_timeline(other)
 
     pipeline.FlameHost().open_workfile(path)
 
-    uid = saved.uid.get_value()
-
-    def _saved_is_open():
-        opened = editorial_workfile.get_timeline_sequence()
-        return opened is not None and opened.uid.get_value() == uid
-
-    assert wait_for(_saved_is_open), "The saved sequence is not open."
+    assert wait_for(lambda: _opened_uid() not in (
+        None, other.uid.get_value()
+    )), "No sequence was opened."
+    opened = editorial_workfile.get_timeline_sequence()
+    assert opened.name.get_value() == _read(path)["sequence"]["name"]
+    assert opened.uid.get_value() not in (
+        snapshot_uid, saved.uid.get_value()
+    )
+    assert _library_sequences()["edit_v001"].uid.get_value() == snapshot_uid
     assert pipeline.FlameHost().get_current_workfile() == path
+
+
+def test_save_again_replaces_snapshot(
+    no_project_save, make_sequence, tmp_path
+):
+    open_in_timeline(make_sequence())
+    path = str(tmp_path / "edit_v001.flameedit")
+    pipeline.FlameHost().save_workfile(path)
+    first_uid = _read(path)["snapshot"]["uid"]
+
+    pipeline.FlameHost().save_workfile(path)
+
+    library = editorial_workfile.get_workfile_library(create=False)
+    names = [s.name.get_value() for s in library.sequences]
+    assert names.count("edit_v001") == 1
+    assert _read(path)["snapshot"]["uid"] != first_uid
+
+
+def test_failed_archive_keeps_snapshot(
+    no_project_save, make_sequence, tmp_path, monkeypatch
+):
+    """Without flame_archive the version is the snapshot in the project."""
+    monkeypatch.setattr(
+        editorial_workfile, "FLAME_ARCHIVE", str(tmp_path / "missing")
+    )
+    open_in_timeline(make_sequence())
+    path = str(tmp_path / "edit_v001.flameedit")
+
+    pipeline.FlameHost().save_workfile(path)
+
+    data = _read(path)
+    assert data["archive"] is None
+    assert data["snapshot"]["name"] in _library_sequences()
+    with zipfile.ZipFile(path) as stream:
+        assert stream.namelist() == [editorial_workfile.MANIFEST_NAME]
+
+
+def test_open_missing_snapshot_points_to_archive(
+    no_project_save, make_sequence, tmp_path, messages
+):
+    """A snapshot that is not in the project (deleted library, another
+    project) is restored by the artist from the unpacked archive."""
+    sequence = make_sequence()
+    open_in_timeline(sequence)
+    path = str(tmp_path / "edit_v001.flameedit")
+    pipeline.FlameHost().save_workfile(path)
+    flame.delete(_library_sequences()["edit_v001"], confirm=False)
+
+    pipeline.FlameHost().open_workfile(path)
+
+    archive_path = str(tmp_path / ".edit_v001_archive" / "edit_v001")
+    assert os.path.isfile(archive_path)
+    assert "edit_v001" in editorial_workfile.list_archive(archive_path)
+    assert len(messages.dialogs) == 1
+    assert archive_path in messages.dialogs[0]
+    assert _opened_uid() == sequence.uid.get_value()
+    assert pipeline.FlameHost().get_current_workfile() == path
+
+
+def test_open_workfile_of_newer_flame(tmp_path, messages):
+    path = tmp_path / "edit_v001.flameedit"
+    with zipfile.ZipFile(path, "w") as stream:
+        stream.writestr(editorial_workfile.MANIFEST_NAME, json.dumps({
+            "format_version": editorial_workfile.FORMAT_VERSION,
+            "flame_project": _current_project_name(),
+            "flame_version": "2999.1",
+            "sequence": {"name": "ayon_test_seq_future", "uid": "none"},
+            "snapshot": {"name": "edit_v001", "uid": "none"},
+            "archive": {"file": "archive/edit_v001"},
+        }))
+        stream.writestr("archive/edit_v001", b"")
+
+    pipeline.FlameHost().open_workfile(str(path))
+
+    assert len(messages.dialogs) == 1
+    assert "2999.1" in messages.dialogs[0]
+    assert not (tmp_path / ".edit_v001_archive").exists()
+
+
+def test_open_reference_workfile_of_first_version(
+    make_sequence, tmp_path
+):
+    """A plain JSON workfile (no snapshot) opens the referenced sequence."""
+    saved = make_sequence()
+    open_in_timeline(make_sequence())
+    path = tmp_path / "edit_v001.flameedit"
+    path.write_text(json.dumps({
+        "flame_project": _current_project_name(),
+        "sequence": {
+            "name": saved.name.get_value(), "uid": saved.uid.get_value(),
+        },
+    }))
+
+    pipeline.FlameHost().open_workfile(str(path))
+
+    assert wait_for(lambda: _opened_uid() == saved.uid.get_value())
 
 
 def test_open_prefers_sequence_with_same_uid(make_sequence):
