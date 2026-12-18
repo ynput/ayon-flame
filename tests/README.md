@@ -72,7 +72,12 @@ Options:
    JSON file, then closes Flame with the `Program Exit` shortcut. Flame is
    killed when it does not quit within the exit timeout.
 
-A run first deletes batch groups and sequences left by a killed run. Each
+Editorial snapshots go to the `ayon_test_workfiles` library, not to
+**AYON Workfiles**; it is deleted after each test, with the sequences
+opening a workfile copied to the desktop.
+
+A run first deletes batch groups, sequences and test libraries left by a
+killed run. Each
 test deletes the batch groups and sequences it made, restores the
 AYON session and the module state of the host (current workfiles). The
 workfiles of the test tasks are deleted before each test, the ones of the
@@ -92,7 +97,7 @@ end-to-end test (`publish_batch_report.json`).
 | `test_batch_workfile_saved_elsewhere.py` | Batch workfile saved by another batch group, Flame or machine: no Flame save or publish writes over it, one dialog; AYON's own saves and publishes keep the link |
 | `test_batch_workfile_restart.py` | Batch workfile link kept across a Flame crash, the crash mimicked in the Flame process (batch groups back to the last project save, AYON modules loaded again): the launch shows the linked batch group, control+S keeps writing its workfile, a Save As, a publish or a save made while Flame was down is never overwritten by older work |
 | `test_publisher_batch_guard.py` | Publisher instances of another batch group: the Batch and Batch Render creators refuse to save or remove them; after a Publisher refresh the instances of the current batch group save |
-| `test_editorial_workfile.py` | `FlameHost` editorial workfiles: save, open, current workfile per task, Batch menu context |
+| `test_editorial_workfile.py` | `FlameHost` editorial workfiles: save (snapshot in the workfile library, `flame_archive` archive in the zip), save again, failed archive, open (a copy of the snapshot, later edits not in it), missing snapshot (archive unpacked, dialog), workfile of a newer Flame, first-version JSON workfiles, current workfile per task, Batch menu context |
 | `test_project_saved_hook.py` | `project_saved` hook and the real `Save Project` shortcut rewriting the Batch workfile |
 | `test_publish_plugins.py` | publish and create plugins of the Batch and editorial workfiles, one by one |
 | `test_publish_batch.py` | a Batch menu publish end to end, then the Batch loader (`publish` marker) |

@@ -75,19 +75,26 @@ def test_launch_opens_last_editorial_workfile(
     host.save_workfile_with_context(
         path, folder_entity, task_entity, version=1
     )
-    open_in_timeline(make_sequence())
+    other = make_sequence()
+    open_in_timeline(other)
     editorial_workfile.set_current_editorial_workfile(None)
     launch_env(path)
 
     startup_hook.open_launch_workfile()
 
-    uid = saved.uid.get_value()
+    # A copy of the snapshot: the saved name, a new sequence.
+    name = saved.name.get_value()
+    uids = {saved.uid.get_value(), other.uid.get_value()}
 
     def _saved_is_open():
         opened = editorial_workfile.get_timeline_sequence()
-        return opened is not None and opened.uid.get_value() == uid
+        return (
+            opened is not None
+            and opened.name.get_value() == name
+            and opened.uid.get_value() not in uids
+        )
 
-    assert wait_for(_saved_is_open), "The saved sequence is not open."
+    assert wait_for(_saved_is_open), "The saved version is not open."
     assert host.get_current_workfile() == path
 
 
