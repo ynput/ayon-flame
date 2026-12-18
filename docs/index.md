@@ -11,7 +11,7 @@ explicit extension and never a generic one such as `.json`:
 | Workfile | Extension | Opened from |
 | --- | --- | --- |
 | Batch group, a consolidated JSON document | `.flamebatch` | Batch menu > AYON > 4 - Work Files... |
-| Editorial, a JSON reference to the Flame project and sequence | `.flameedit` | Flame main menu > AYON > 2 - Work Files... |
+| Editorial, a snapshot of the Timeline sequence (zip: JSON and a Flame archive) | `.flameedit` | Flame main menu > AYON > 2 - Work Files..., Timeline menu > AYON > 4 - Work Files... |
 
 The workfile hosts (`FlameBatchHost`, `FlameEditorialHost`) have the same
 host name as the registered `FlameHost` (`flame`): workfile templates and
@@ -20,6 +20,47 @@ its own host instance. Each Workfiles tool lists only the files of its own
 extension, so the version stacks of different kinds do not mix. A new kind
 of workfile needs a new extension and a new entry in
 `ayon_flame/constants.py`.
+
+### Editorial workfile
+
+A Flame sequence has no file of its own, it lives in the project
+database. Saving an editorial workfile therefore makes a versioned
+snapshot of the sequence open in the Timeline:
+
+1. Flame saves the project (`Save Project`).
+2. The sequence is copied into the **AYON Workfiles** library of the
+   workspace, named after the workfile (`sh010_edit_v003`). Saving the
+   same version again replaces its copy. Later edits of the working
+   sequence never touch the copy.
+3. The copy is archived with `flame_archive`, metadata only: no
+   sources, no cached media, no TimelineFX renders, no maps. The archive
+   is a few hundred KB.
+4. The `.flameedit` file is a zip of `workfile.json` (Flame project and
+   version, sequence, snapshot, AYON context) and that archive.
+
+Opening a version copies its snapshot to the desktop (the `Sequences`
+reel, else the first reel) under the sequence name and opens it in the
+Timeline. The snapshot stays as saved, so a version can be opened any
+number of times.
+
+When the snapshot is not in the Flame project (another project, library
+deleted), the archive is unpacked next to the workfile
+(`.sh010_edit_v003_archive/`) and a dialog shows its path: restore it
+from MediaHub > Archives into the **AYON Workfiles** library and open the
+workfile again. A running Flame locks its project, so `flame_archive`
+cannot restore into it from a script. An archive of a newer Flame does
+not restore in an older one, the dialog says so instead.
+
+Media is not in the archive. After a restore, clips of linked media
+reconnect to their files, clips of missing files are offline and are
+relinked in MediaHub, TimelineFX are rendered again. Media that only
+exists in the Flame cache (no source file) cannot come back from the
+archive.
+
+When `flame_archive` fails or is missing, the workfile is saved without
+the archive (a warning in the log): the version is then the snapshot in
+the project only. Workfiles of the first version of this host (a plain
+JSON reference, no snapshot) still open the sequence they name.
 
 The published Batch workfile has the same `.flamebatch` extension, so it is
 listed among the published workfiles of the task. Batch workfiles published
@@ -34,8 +75,8 @@ for every host (core `last_workfile_on_startup`). Add a profile for
 `flame` to turn it off.
 
 - A `.flamebatch` opens as a new batch group on the Batch page. A
-  `.flameedit` opens its sequence on the Timeline page, if the sequence
-  is in the Flame project.
+  `.flameedit` opens a copy of its snapshot on the Timeline page
+  (section "Editorial workfile").
 - The launcher picks the highest version across both extensions, or the
   workfile selected in the launcher. Each kind has its own version
   numbers, so a task with both kinds opens the higher number, not the
