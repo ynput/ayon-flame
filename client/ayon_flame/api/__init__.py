@@ -46,6 +46,10 @@ from .utils import (
 from .pipeline import (
     FlameHost,
     FlameBatchHost,
+    get_last_batch_workfile,
+    get_batch_workfile_issue,
+    refresh_batch_workfile,
+    write_batch_workfile,
     install,
     uninstall,
     ls,
@@ -55,6 +59,9 @@ from .pipeline import (
     list_instances,
     imprint,
     maintained_selection
+)
+from ..constants import (
+    BATCH_WORKFILE_EXTENSION,
 )
 from .menu import (
     FlameMenuProjectConnect,
@@ -97,6 +104,10 @@ from .batch_utils import (
     get_batch_product_data,
     get_batch_products_context,
     set_batch_products_context,
+    get_instances_batches,
+    get_session_batch_workfile,
+    set_session_batch_workfile,
+    keep_session_batch_workfiles,
 )
 
 __all__ = [
@@ -137,9 +148,15 @@ __all__ = [
     "MediaInfoFile",
     "TimeEffectMetadata",
 
+    "BATCH_WORKFILE_EXTENSION",
+
     # pipeline
     "FlameHost",
     "FlameBatchHost",
+    "get_last_batch_workfile",
+    "get_batch_workfile_issue",
+    "refresh_batch_workfile",
+    "write_batch_workfile",
     "install",
     "uninstall",
     "ls",
@@ -199,4 +216,8 @@ __all__ = [
     "get_batch_product_data",
     "get_batch_products_context",
     "set_batch_products_context",
+    "get_instances_batches",
+    "get_session_batch_workfile",
+    "set_session_batch_workfile",
+    "keep_session_batch_workfiles",
 ]

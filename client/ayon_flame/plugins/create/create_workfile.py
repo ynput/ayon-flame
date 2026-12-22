@@ -23,6 +23,12 @@ class CreateWorkfile(AutoCreator):
     icon = MaterialSymbolsIcon("home_repair_service")
     default_variant = "Main"
 
+    def apply_settings(self, project_settings):
+        super().apply_settings(project_settings)
+        # Editorial workfile only, Batch menu actions use the Batch
+        # product of 'CreateBatchWorkfile' instead.
+        self.enabled = (flapi.CTX.context != "FlameMenuBatch")
+
     @staticmethod
     def _get_project_workfile_filepath():
         """
