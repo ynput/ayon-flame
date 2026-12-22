@@ -16,7 +16,7 @@ class CreateWorkfile(AutoCreator):
     """Workfile auto-creator."""
     settings_category = "flame"
 
-    identifier = flapi.EDITORIAL_WORKFILE_CREATOR
+    identifier = "io.ayon.creators.flame.workfile"
     label = "Workfile"
     product_base_type = "workfile"
     product_type = product_base_type

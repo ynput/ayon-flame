@@ -11,12 +11,10 @@ explicit extension and never a generic one such as `.json`:
 | Workfile | Extension | Opened from |
 | --- | --- | --- |
 | Batch group, a consolidated JSON document | `.flamebatch` | Batch menu > AYON > 4 - Work Files... |
-| Editorial, a JSON reference to the Flame project and sequence | `.flameedit` | Flame main menu > AYON > 2 - Work Files... |
 
-The workfile hosts (`FlameBatchHost`, `FlameEditorialHost`) have the same
-host name as the registered `FlameHost` (`flame`): workfile templates and
-settings are found by host name. Each Workfiles tool is built with
-its own host instance. Each Workfiles tool lists only the files of its own
+The Batch workfile host (`FlameBatchHost`) has the same host name as the
+registered `FlameHost` (`flame`): workfile templates and settings are
+found by host name. Each Workfiles tool lists only the files of its own
 extension, so the version stacks of different kinds do not mix. A new kind
 of workfile needs a new extension and a new entry in
 `ayon_flame/constants.py`.
@@ -33,22 +31,12 @@ after a Flame project switch. Opening the last workfile is on by default
 for every host (core `last_workfile_on_startup`). Add a profile for
 `flame` to turn it off.
 
-- A `.flamebatch` opens as a new batch group on the Batch page. A
-  `.flameedit` opens its sequence on the Timeline page, if the sequence
-  is in the Flame project.
-- The launcher picks the highest version across both extensions, or the
-  workfile selected in the launcher. Each kind has its own version
-  numbers, so a task with both kinds opens the higher number, not the
-  most recent file.
 - A launch reopens the batch group linked to the workfile when a Flame
   project save kept its link and the workfile is unchanged since.
   Otherwise it adds a batch group, like opening from the Workfiles
   tool. Batch groups of earlier sessions stay on the desktop.
 - A task without a workfile opens nothing. Save its first workfile from
   the Workfiles tool.
-- The Workfiles tool on start matches the workfile kind. For a task
-  without a workfile it is the editorial one. The Batch tool opens on
-  the task of the current batch group, like from the Batch menu.
 
 ### Flame save
 
@@ -114,9 +102,6 @@ placeholder:
   what is published. The last saved Batch workfile of the task is never
   written: the publish logs a warning instead. Follows
   `flame/update_batch_workfile`.
-- Editorial publish: the editorial workfile saved or opened for the current
-  task. It is not used for another task, e.g. after the context was changed
-  in the Publisher.
 
 ### Batch publish version
 

@@ -20,7 +20,7 @@ class ExtractOTIOFile(publish.Extractor):
         # Only the editorial workfile is an OTIO timeline, the Batch
         # product is published as consolidated JSON.
         creator_identifier = instance.data.get("creator_identifier")
-        if creator_identifier != flapi.EDITORIAL_WORKFILE_CREATOR:
+        if creator_identifier != "io.ayon.creators.flame.workfile":
             self.log.debug(
                 f"Not an editorial workfile ({creator_identifier}), skipping."
             )
