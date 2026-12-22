@@ -46,6 +46,7 @@ from .utils import (
 from .pipeline import (
     FlameHost,
     FlameBatchHost,
+    FlameEditorialHost,
     get_last_batch_workfile,
     get_batch_workfile_issue,
     refresh_batch_workfile,
@@ -62,6 +63,13 @@ from .pipeline import (
 )
 from ..constants import (
     BATCH_WORKFILE_EXTENSION,
+    EDITORIAL_WORKFILE_EXTENSION,
+)
+from .editorial_workfile import (
+    EDITORIAL_WORKFILE_CREATOR,
+    get_current_editorial_workfile,
+    get_timeline_sequence,
+    save_flame_project,
 )
 from .menu import (
     FlameMenuProjectConnect,
@@ -69,6 +77,7 @@ from .menu import (
     FlameMenuBatch,
     FlameMenuUniversal,
     show_batch_workfiles,
+    show_editorial_workfiles,
 )
 from .plugin import (
     PublishableClip,
@@ -148,11 +157,18 @@ __all__ = [
     "MediaInfoFile",
     "TimeEffectMetadata",
 
+    # editorial workfile
     "BATCH_WORKFILE_EXTENSION",
+    "EDITORIAL_WORKFILE_EXTENSION",
+    "EDITORIAL_WORKFILE_CREATOR",
+    "get_current_editorial_workfile",
+    "get_timeline_sequence",
+    "save_flame_project",
 
     # pipeline
     "FlameHost",
     "FlameBatchHost",
+    "FlameEditorialHost",
     "get_last_batch_workfile",
     "get_batch_workfile_issue",
     "refresh_batch_workfile",
@@ -180,6 +196,7 @@ __all__ = [
     "FlameMenuBatch",
     "FlameMenuUniversal",
     "show_batch_workfiles",
+    "show_editorial_workfiles",
 
     # plugin
     "Creator",

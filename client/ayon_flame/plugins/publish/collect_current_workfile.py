@@ -1,7 +1,7 @@
 import os
 
 import pyblish.api
-from ayon_core.pipeline import get_current_context
+from ayon_core.pipeline import get_current_context, registered_host
 
 import ayon_flame.api as flapi
 
@@ -15,7 +15,8 @@ class CollectCurrentWorkfile(pyblish.api.ContextPlugin):
     group, when it belongs to the task of the batch group products. When
     there is none (it was never saved, Flame was restarted before a project
     save, its products moved to another task), it uses the last saved
-    Batch workfile of that task.
+    Batch workfile of that task. Any other publish uses the editorial
+    workfile saved or opened for the current task.
     The placeholder is kept when no workfile was saved.
     """
 
@@ -41,6 +42,8 @@ class CollectCurrentWorkfile(pyblish.api.ContextPlugin):
                 workfile_path = flapi.get_last_batch_workfile(
                     folder_path, task_name
                 )
+        else:
+            workfile_path = registered_host().get_current_workfile()
 
         if not workfile_path or not os.path.exists(workfile_path):
             self.log.debug(

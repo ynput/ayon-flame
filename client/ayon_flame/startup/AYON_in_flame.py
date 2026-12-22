@@ -181,10 +181,15 @@ def open_launch_workfile():
     if not context["folder_path"] or not context["task_name"]:
         return
 
+    # The launcher sets it even for a task without a workfile. It then
+    # ends with the first extension of the addon, '.flameedit'.
     filepath = os.environ.get("AYON_LAST_WORKFILE", "")
-
-    host_class = flame_api.FlameBatchHost
-    show_workfiles = flame_api.show_batch_workfiles
+    if filepath.endswith(flame_api.BATCH_WORKFILE_EXTENSION):
+        host_class = flame_api.FlameBatchHost
+        show_workfiles = flame_api.show_batch_workfiles
+    else:
+        host_class = flame_api.FlameEditorialHost
+        show_workfiles = flame_api.show_editorial_workfiles
 
     # Two steps, so the tool still shows when the workfile fails to open.
     try:
