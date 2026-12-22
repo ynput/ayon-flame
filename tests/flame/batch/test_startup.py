@@ -1,9 +1,8 @@
 """Launch workfile of `startup/AYON_in_flame.py` and the Workfiles tools."""
 
 import flame
-import pytest
 
-from ayon_flame.api import batch_utils, menu, pipeline
+from ayon_flame.api import batch_utils, pipeline
 
 from helpers import (
     SHOT_PATH,
@@ -12,28 +11,6 @@ from helpers import (
     get_node,
     workfile_path,
 )
-
-
-@pytest.fixture
-def launch_env(monkeypatch):
-    """Set the environment the launcher gives Flame for a last workfile."""
-
-    def _set(filepath, open_last=True, show_tool=False):
-        monkeypatch.setenv("AYON_LAST_WORKFILE", filepath)
-        monkeypatch.setenv("AVALON_OPEN_LAST_WORKFILE", str(int(open_last)))
-        monkeypatch.setenv("AYON_WORKFILE_TOOL_ON_START", str(int(show_tool)))
-
-    return _set
-
-
-@pytest.fixture
-def workfiles_tools():
-    """Close the Workfiles tool windows a test showed."""
-    yield menu._WORKFILES_TOOLS
-    for tool in menu._WORKFILES_TOOLS.values():
-        tool.close()
-        tool.deleteLater()
-    menu._WORKFILES_TOOLS.clear()
 
 
 def test_launch_opens_last_batch_workfile(

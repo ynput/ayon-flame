@@ -52,6 +52,7 @@ TEST_HIERARCHY = (
         "Shot",
         (("compositing", "Compositing"), ("paint", "Paint")),
     ),
+    ("/editorial", "Folder", (("edit", "Edit"),)),
 )
 
 

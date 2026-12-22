@@ -1,15 +1,15 @@
 # Tests inside Flame
 
 The tests in `tests/flame` run in a real Flame session: they create batch
-groups, save and load Batch setups, run the Flame project save
+groups and sequences, save and load Batch setups, run the Flame project save
 and publish into AYON. Flame has no terminal mode, so a Flame window opens
 while they run. They are not part of CI (Flame licence and a display
 needed) and not part of the addon package.
 
 ## Run
 
-The runner discovers the tests in this checkout. To run just the Batch
-suite, append `-- tests/flame/batch/` to the launch command.
+Run all tests by default, or append `-- tests/flame/batch/` or
+`-- tests/flame/editorial/` to select one workflow.
 
 Run it with the AYON launcher, so Flame starts like an artist's Flame: the
 bundle's addons, the AYON environment and the prelaunch hooks.
@@ -47,7 +47,7 @@ Options:
   addon and `ayon-applications` with the Flame application.
 - **The test project.** The runner creates `flame_tests` with the default
   anatomy when it is missing, with `/shots/sq01/sh010` (tasks
-  `compositing`, `paint`). The Flame
+  `compositing`, `paint`) and `/editorial` (task `edit`). The Flame
   project of the same name is created by the prelaunch hook. Never point
   the tests to a production project: they delete the workfiles of the test
   tasks and publish into it. They refuse to run unless the runner started
@@ -95,7 +95,8 @@ end-to-end test (`publish_batch_report.json`).
 | `test_batch_workfile_saved_elsewhere.py` | Batch workfile saved by another batch group, Flame or machine: no Flame save or publish writes over it, one dialog; AYON's own saves and publishes keep the link |
 | `test_batch_workfile_restart.py` | Batch workfile link kept across a Flame crash, the crash mimicked in the Flame process (batch groups back to the last project save, AYON modules loaded again): the launch shows the linked batch group, control+S keeps writing its workfile, a Save As, a publish or a save made while Flame was down is never overwritten by older work |
 | `test_publisher_batch_guard.py` | Publisher instances of another batch group: the Batch and Batch Render creators refuse to save or remove them; after a Publisher refresh the instances of the current batch group save |
+| `test_editorial_workfile.py` | `FlameHost` editorial workfiles: save, open, current workfile per task, Batch menu context |
 | `test_project_saved_hook.py` | `project_saved` hook and the real `Save Project` shortcut rewriting the Batch workfile |
-| `test_publish_plugins.py` | publish and create plugins of the Batch workfiles, one by one |
+| `test_publish_plugins.py`, `test_editorial_publish.py` | publish and create plugins of the Batch and editorial workfiles, one by one |
 | `test_publish_batch.py` | a Batch menu publish end to end, then the Batch loader (`publish` marker) |
-| `test_startup.py` | last workfile opened at launch (Batch) |
+| `test_startup.py`, `test_editorial_startup.py` | last workfile opened at launch (Batch or editorial), Workfiles tools of both menus |

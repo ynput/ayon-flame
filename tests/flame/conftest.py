@@ -23,10 +23,12 @@ from ayon_core.pipeline import registered_host
 from ayon_core.settings import get_project_settings
 
 import ayon_flame
-from ayon_flame.api import batch_utils, pipeline
+from ayon_flame.api import batch_utils, menu, pipeline
 from ayon_flame.api.lib import CTX
 
 from helpers import (
+    EDIT_PATH,
+    EDIT_TASK,
     SHOT_OTHER_TASK,
     SHOT_PATH,
     SHOT_TASK,
@@ -35,11 +37,11 @@ from helpers import (
     workfile_path,
 )
 
-_WORKFILE_PATTERNS = ("*.flamebatch", ".*.tmp")
+_WORKFILE_PATTERNS = ("*.flamebatch", "*.flameedit", ".*.tmp")
 # Same as 'TEST_PROJECT_PREFIX' of the runner.
 _TEST_PROJECT_PREFIX = "flame_tests"
 # Names of the batch groups and sequences the tests make.
-_TEST_NAME_PREFIXES = ("ayon_test_", "shots_sq01_sh010_")
+_TEST_NAME_PREFIXES = ("ayon_test_", "shots_sq01_sh010_", "editorial_edit")
 
 
 def pytest_configure(config):
@@ -89,6 +91,11 @@ def other_task_context(project_name):
 
 
 @pytest.fixture(scope="session")
+def edit_context(project_name):
+    return _get_context_entities(project_name, EDIT_PATH, EDIT_TASK)
+
+
+@pytest.fixture(scope="session")
 def project_settings(project_name):
     """Project settings with the settings of this checkout filled in.
 
@@ -97,6 +104,10 @@ def project_settings(project_name):
     settings = copy.deepcopy(get_project_settings(project_name))
     flame_settings = settings["flame"]
     flame_settings.setdefault("update_batch_workfile", {"enabled": True})
+    flame_settings["publish"].setdefault(
+        "ValidateEditorialWorkfileSaved",
+        {"enabled": True, "optional": True, "active": True},
+    )
     return settings
 
 
@@ -111,14 +122,14 @@ def flame_settings(monkeypatch, project_settings):
 
 
 @pytest.fixture(autouse=True)
-def _clean_test_workfiles(shot_context, other_task_context):
+def _clean_test_workfiles(shot_context, other_task_context, edit_context):
     """Delete workfiles of the test tasks before each test.
 
     The workfiles of the last test stay, to be read after a failure.
     """
     host = pipeline.FlameBatchHost()
     for folder_entity, task_entity in (
-        shot_context, other_task_context
+        shot_context, other_task_context, edit_context
     ):
         workdir = os.path.dirname(
             workfile_path(host, folder_entity, task_entity, 1)
@@ -149,8 +160,30 @@ def _restore_session():
 
 @pytest.fixture
 def host():
-    """The registered host."""
+    """The registered host (editorial workfiles)."""
     return registered_host()
+
+
+@pytest.fixture
+def launch_env(monkeypatch):
+    """Set the environment the launcher gives Flame for a last workfile."""
+
+    def _set(filepath, open_last=True, show_tool=False):
+        monkeypatch.setenv("AYON_LAST_WORKFILE", filepath)
+        monkeypatch.setenv("AVALON_OPEN_LAST_WORKFILE", str(int(open_last)))
+        monkeypatch.setenv("AYON_WORKFILE_TOOL_ON_START", str(int(show_tool)))
+
+    return _set
+
+
+@pytest.fixture
+def workfiles_tools():
+    """Close the Workfiles tool windows a test showed."""
+    yield menu._WORKFILES_TOOLS
+    for tool in menu._WORKFILES_TOOLS.values():
+        tool.close()
+        tool.deleteLater()
+    menu._WORKFILES_TOOLS.clear()
 
 
 @pytest.fixture
