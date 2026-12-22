@@ -325,6 +325,19 @@ class FlameMenuTimeline(_FlameMenuContext):
     """ Menu that appears in the timeline context.
     """
 
+    def build_menu(self) -> dict[str, Any]:
+        menu = super().build_menu()
+        if not menu:
+            return menu
+
+        # Same editorial Workfiles tool as the main menu: saving snapshots
+        # the sequence open in the Timeline.
+        menu["actions"].append({
+            "name": "4 - Work Files...",
+            "execute": lambda x: show_editorial_workfiles(),
+        })
+        return menu
+
 
 class FlameMenuBatch(_FlameMenuContext):
     """ Menu that appears in the batch context.
