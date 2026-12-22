@@ -21,6 +21,8 @@ from ayon_flame.constants import BATCH_CREATOR_IDENTIFIER
 SHOT_PATH = "/shots/sq01/sh010"
 SHOT_TASK = "compositing"
 SHOT_OTHER_TASK = "paint"
+EDIT_PATH = "/editorial"
+EDIT_TASK = "edit"
 
 
 _PLUGIN_MODULES = {}
