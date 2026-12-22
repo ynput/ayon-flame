@@ -53,7 +53,7 @@ def _get_main_window():
     return _MAIN_WINDOW
 
 
-# Workfiles tool window of each kind of workfile.
+# Workfiles tool window of each kind of workfile ('batch', 'editorial').
 _WORKFILES_TOOLS = {}
 
 
@@ -89,6 +89,13 @@ def show_batch_workfiles():
     from .pipeline import FlameBatchHost
 
     _show_workfiles_tool("batch", FlameBatchHost())
+
+
+def show_editorial_workfiles():
+    """ Show the Workfiles tool of the editorial workfiles."""
+    from .pipeline import FlameEditorialHost
+
+    _show_workfiles_tool("editorial", FlameEditorialHost())
 
 
 class _FlameMenuApp(object):
@@ -169,6 +176,14 @@ class FlameMenuProjectConnect(_FlameMenuApp):
             "name": "1 - Load...",
             "execute": lambda x: self.tools_helper.show_loader()
         })
+        # Editorial workfiles. Batch workfiles have their own entry in the
+        # Batch menu. 'CTX' is left untouched, it belongs to the
+        # Create/Publish tools of the context menus.
+        menu["actions"].append({
+            "name": "2 - Work Files...",
+            "execute": lambda x: show_editorial_workfiles(),
+        })
+
         return menu
 
 

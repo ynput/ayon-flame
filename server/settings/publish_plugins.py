@@ -349,6 +349,11 @@ class PublishPluginsModel(BaseSettingsModel):
         ),
     )
 
+    ValidateEditorialWorkfileSaved: OptionalValidatorModel = SettingsField(
+        default_factory=OptionalValidatorModel,
+        title="Validate Editorial Workfile Saved"
+    )
+
     ValidateBatchWorkfileLatest: OptionalValidatorModel = SettingsField(
         default_factory=OptionalValidatorModel,
         title="Validate Batch Workfile Is Latest",
@@ -428,6 +433,11 @@ DEFAULT_PUBLISH_SETTINGS = {
         "optional": True
     },
     "ValidateBatchRenderStagingDir": {
+        "enabled": True,
+        "active": True,
+        "optional": True
+    },
+    "ValidateEditorialWorkfileSaved": {
         "enabled": True,
         "active": True,
         "optional": True

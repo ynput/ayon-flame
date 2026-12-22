@@ -3,6 +3,7 @@ import pyblish.api
 import opentimelineio as otio
 from ayon_core.pipeline import publish
 
+import ayon_flame.api as flapi
 
 
 class ExtractOTIOFile(publish.Extractor):
@@ -19,7 +20,7 @@ class ExtractOTIOFile(publish.Extractor):
         # Only the editorial workfile is an OTIO timeline, the Batch
         # product is published as consolidated JSON.
         creator_identifier = instance.data.get("creator_identifier")
-        if creator_identifier != "io.ayon.creators.flame.workfile":
+        if creator_identifier != flapi.EDITORIAL_WORKFILE_CREATOR:
             self.log.debug(
                 f"Not an editorial workfile ({creator_identifier}), skipping."
             )
