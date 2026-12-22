@@ -3,7 +3,6 @@ import pyblish.api
 import opentimelineio as otio
 from ayon_core.pipeline import publish
 
-import ayon_flame.api as flapi
 
 
 class ExtractOTIOFile(publish.Extractor):
